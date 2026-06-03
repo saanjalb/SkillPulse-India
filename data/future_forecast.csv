@@ -1,0 +1,4 @@
+month,Python_ARIMA,Python_Prophet,Sql_ARIMA,Sql_Prophet,Aws_ARIMA,Aws_Prophet,Kubernetes_ARIMA,Kubernetes_Prophet,Docker_ARIMA,Docker_Prophet
+2026-05,580,287,527,190,315,28,244,184,580,287
+2026-06,427,0,428,0,197,0,89,0,427,0
+2026-07,277,0,366,0,264,0,-56,0,277,0

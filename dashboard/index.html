@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skill Demand Intelligence Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+
+  <style>
+    /* ── ML Metric cards ── */
+    .ml-cards-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .ml-metric-card {
+      background: var(--surface2);
+      border: 1px solid var(--card-color, var(--border));
+      border-top: 3px solid var(--card-color, var(--cyan));
+      border-radius: 10px;
+      padding: 16px 18px 12px;
+      transition: box-shadow .2s;
+    }
+    .ml-metric-card:hover {
+      box-shadow: 0 0 20px color-mix(in srgb, var(--card-color, var(--cyan)) 20%, transparent);
+    }
+    .ml-card-label {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--card-color, var(--cyan));
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .ml-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px 6px;
+      margin-bottom: 12px;
+    }
+    .ml-stat { text-align: center; }
+    .ml-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .ml-stat-key {
+      font-family: var(--font-mono);
+      font-size: .6rem;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: .04em;
+    }
+    .ml-card-bar-wrap {
+      height: 3px;
+      background: var(--border2);
+      border-radius: 2px;
+      margin-top: 10px;
+    }
+    .ml-card-bar {
+      height: 3px;
+      border-radius: 2px;
+      transition: width .8s cubic-bezier(.16,1,.3,1);
+    }
+    .ml-best-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      border: 1px solid;
+      border-radius: 20px;
+      padding: 2px 10px;
+      margin-bottom: 6px;
+      opacity: .85;
+    }
+
+    /* ── Toolbar row (refresh btn + status) ── */
+    .ml-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    #ml-refresh-btn {
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all .18s;
+      letter-spacing: .05em;
+    }
+    #ml-refresh-btn:hover:not(:disabled) {
+      background: rgba(0,212,255,.1);
+    }
+    #ml-refresh-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    #ml-status-badge {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      color: var(--muted);
+      transition: color .3s;
+    }
+    .ml-auto-note {
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* ── Loading state ── */
+    #ml-loading {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      height: 140px;
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      color: var(--muted);
+      animation: pulse 1.5s infinite;
+    }
+    #ml-error { display: none; }
+
+    /* ── Tab badge ── */
+    .tab-btn .ml-badge {
+      display: inline-block;
+      font-size: .55rem;
+      background: var(--amber);
+      color: var(--bg);
+      border-radius: 3px;
+      padding: 1px 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ══════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="badge">Visualisation &amp; PM</div>
+      <h1>Skill Demand<br>Intelligence</h1>
+      <p>Indian Job Market · Oct 2025 – Apr 2026</p>
+    </div>
+
+    <div class="filter-block">
+      <h3>▸ Seniority Level</h3>
+      <div class="pill-group" id="sen-pills">
+        <span class="pill active" onclick="setFilter('seniority','All',this)">All</span>
+        <span class="pill" onclick="setFilter('seniority','Junior',this)">Junior</span>
+        <span class="pill" onclick="setFilter('seniority','Mid',this)">Mid</span>
+        <span class="pill" onclick="setFilter('seniority','Senior',this)">Senior</span>
+        <span class="pill" onclick="setFilter('seniority','Lead',this)">Lead</span>
+        <span class="pill" onclick="setFilter('seniority','Principal',this)">Principal</span>
+      </div>
+    </div>
+
+    <div class="filter-block">
+      <h3>▸ Work Mode</h3>
+      <div class="pill-group">
+        <span class="pill active" onclick="setFilter('workmode','All',this)">All</span>
+        <span class="pill" onclick="setFilter('workmode','On-site',this)">On-site</span>
+        <span class="pill" onclick="setFilter('workmode','Hybrid',this)">Hybrid</span>
+        <span class="pill" onclick="setFilter('workmode','Remote',this)">Remote</span>
+      </div>
+    </div>
+
+    <div class="filter-block">
+      <h3>▸ Platform</h3>
+      <div class="pill-group">
+        <span class="pill active" onclick="setFilter('platform','All',this)">All</span>
+        <span class="pill" onclick="setFilter('platform','Indeed',this)">Indeed</span>
+        <span class="pill" onclick="setFilter('platform','LinkedIn',this)">LinkedIn</span>
+        <span class="pill" onclick="setFilter('platform','Naukri',this)">Naukri</span>
+      </div>
+    </div>
+
+    <div class="filter-block">
+      <h3>▸ Time Range</h3>
+      <div class="slider-wrap">
+        <div class="slider-label"><span>Oct '25</span><span>Apr '26</span></div>
+        <input type="range" id="month-slider" min="0" max="6" value="6"
+               oninput="updateMonthSlider(this)">
+        <div class="slider-value" id="month-label">Up to Apr '26 (all 7 months)</div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-mini"><div class="val" id="stat-total">9,813</div><div class="lbl">Postings</div></div>
+      <div class="stat-mini"><div class="val">25</div><div class="lbl">Skills</div></div>
+      <div class="stat-mini"><div class="val">3</div><div class="lbl">Platforms</div></div>
+      <div class="stat-mini"><div class="val">14</div><div class="lbl">Cities</div></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <strong>ML Models:</strong> Logistic Regression · Random Forest · Gradient Boosting<br>
+      <strong>Forecasting:</strong> ARIMA(1,1,0) · Prophet<br>
+      <strong>Backend:</strong> Flask API · Auto-refresh 5 min
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════ -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-tabs">
+        <button class="tab-btn active" onclick="switchTab('overview',this)">Overview</button>
+        <button class="tab-btn" onclick="switchTab('skills',this)">Skills Analysis</button>
+        <button class="tab-btn" onclick="switchTab('heatmap',this)">Heatmaps</button>
+        <button class="tab-btn" onclick="switchTab('geo',this)">Geographic</button>
+        <button class="tab-btn" onclick="switchTab('breakdown',this)">Role Breakdown</button>
+        <button class="tab-btn" onclick="switchTab('ml',this)">
+          ML Insights <span class="ml-badge">LIVE</span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        Dataset: <span>job_market_data_clean_final.csv</span><br>
+        Source: Indeed · LinkedIn · Naukri
+      </div>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi-card" style="--kpi-color:var(--cyan)">
+        <div class="kpi-val" id="kpi-total">9,813</div>
+        <div class="kpi-lbl">Total Postings</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--amber)">
+        <div class="kpi-val">Python</div>
+        <div class="kpi-lbl">Top Skill</div>
+        <div class="kpi-sub">9,419 postings</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--green)">
+        <div class="kpi-val">Bengaluru</div>
+        <div class="kpi-lbl">Top City</div>
+        <div class="kpi-sub">1,111 jobs</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--purple)">
+        <div class="kpi-val">GB</div>
+        <div class="kpi-lbl">Best Classifier</div>
+        <div class="kpi-sub">AUC-ROC: 0.996</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--coral)">
+        <div class="kpi-val">Mid</div>
+        <div class="kpi-lbl">Dominant Level</div>
+        <div class="kpi-sub">7,715 · 78.6%</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--teal)">
+        <div class="kpi-val">On-site</div>
+        <div class="kpi-lbl">Top Work Mode</div>
+        <div class="kpi-sub">3,997 · 40.7%</div>
+      </div>
+    </div>
+
+    <!-- TAB: OVERVIEW -->
+    <div id="tab-overview" class="tab-panel active">
+      <div class="section-title">Monthly Posting Trend</div>
+      <div class="chart-card reveal">
+        <div class="chart-head">
+          <span class="chart-title">◈ Monthly Job Postings — Oct 2025 to Apr 2026</span>
+          <span class="chart-sub">Filtered by seniority &amp; time slider</span>
+        </div>
+        <div class="chart-body">
+          <div class="canvas-wrap" style="height:260px"><canvas id="trend-chart"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="chart-card reveal">
+          <div class="chart-head"><span class="chart-title">◈ Work Mode</span></div>
+          <div class="chart-body">
+            <div class="canvas-wrap" style="height:240px"><canvas id="workmode-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-card reveal">
+          <div class="chart-head"><span class="chart-title">◈ Employment Type</span></div>
+          <div class="chart-body">
+            <div class="canvas-wrap" style="height:240px"><canvas id="emptype-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-card reveal">
+          <div class="chart-head"><span class="chart-title">◈ Platform Split</span></div>
+          <div class="chart-body">
+            <div class="canvas-wrap" style="height:240px"><canvas id="platform-chart"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="chart-card reveal">
+          <div class="chart-head"><span class="chart-title">◈ Seniority Distribution</span></div>
+          <div class="chart-body">
+            <div class="canvas-wrap" style="height:240px"><canvas id="seniority-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-card reveal">
+          <div class="chart-head"><span class="chart-title">◈ Salary by Seniority (LPA)</span></div>
+          <div class="chart-body" id="salary-chart-body">
+            <div class="salary-bars" id="salary-bars"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: SKILLS ANALYSIS -->
+    <div id="tab-skills" class="tab-panel">
+      <div class="section-title">Skill Frequency Plot</div>
+      <div class="chart-card reveal">
+        <div class="chart-head">
+          <span class="chart-title">◈ All 25 Skills — Demand Frequency (Filtered by Seniority)</span>
+          <span class="chart-sub">Use sidebar seniority filter to compare levels</span>
+        </div>
+        <div class="chart-body">
+          <div class="canvas-wrap" style="height:540px"><canvas id="skill-freq-chart"></canvas></div>
+        </div>
+      </div>
+      <div class="section-title">Skill Trend Over Time</div>
+      <div class="chart-card reveal">
+        <div class="chart-head">
+          <span class="chart-title">◈ Top 6 Skills — Monthly Demand Trend</span>
+          <span class="chart-sub">Python · Docker · SQL · Kubernetes · AWS · Azure</span>
+        </div>
+        <div class="chart-body">
+          <div class="canvas-wrap" style="height:280px"><canvas id="skill-trend-chart"></canvas></div>
+        </div>
+      </div>
+      <div class="section-title">Co-occurrence Graph</div>
+      <div class="chart-card reveal">
+        <div class="chart-head">
+          <span class="chart-title">◈ Skill Co-occurrence — Which Skills Appear Together</span>
+          <span class="chart-sub">For each top-5 skill, shows its most frequent skill partners</span>
+        </div>
+        <div class="chart-body" id="cooc-body"></div>
+      </div>
+    </div>
+
+    <!-- TAB: HEATMAPS -->
+    <div id="tab-heatmap" class="tab-panel">
+      <div class="section-title">Co-occurrence Correlation Matrix</div>
+      <div class="chart-card reveal">
+        <div class="chart-head">
+          <span class="chart-title">◈ Skill Co-occurrence Heatmap — Pearson Correlation (r)</span>
+          <span class="chart-sub">Darker blue = stronger positive co-occurrence</span>
+        </div>
+        <div class="chart-body" style="overflow-x:auto"><div id="heatmap-grid"></div></div>
+      </div>
+      <div class="section-title">Salary × Seniority</div>
+      <div class="chart-card reveal">
+        <div class="chart-head">
+          <span class="chart-title">◈ Salary Heatmap — Mean LPA by Seniority</span>
+          <span class="chart-sub">Average salary per seniority level — darker amber = higher pay</span>
+        </div>
+        <div class="chart-body">
+          <div class="canvas-wrap" style="height:180px"><canvas id="salary-heatmap-chart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: GEOGRAPHIC -->
+    <div id="tab-geo" class="tab-panel">
+      <div class="section-title">India Job Market Map</div>
+      <div class="grid-31">
+        <div class="chart-card reveal">
+          <div class="chart-head">
+            <span class="chart-title">◈ Geographic Distribution — Job Postings by City</span>
+            <span class="chart-sub">Bubble size ∝ number of postings · Hover for details</span>
+          </div>
+          <div class="chart-body geo-container" style="position:relative;min-height:480px;">
+            <div id="city-tooltip" class="city-tooltip"></div>
+            <svg id="india-map" viewBox="0 0 500 560" style="width:100%;display:block;"></svg>
+          </div>
+        </div>
+        <div class="chart-card reveal">
+          <div class="chart-head"><span class="chart-title">◈ City Rankings</span></div>
+          <div class="chart-body"><table class="city-table" id="city-table"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: ROLE BREAKDOWN -->
+    <div id="tab-breakdown" class="tab-panel">
+      <div class="section-title">Skills by Role Level</div>
+      <div class="chart-card reveal">
+        <div class="chart-head">
+          <span class="chart-title">◈ Top 8 Skills × Seniority Level — Grouped Comparison</span>
+          <span class="chart-sub">How skill demand shifts across career levels</span>
+        </div>
+        <div class="chart-body">
+          <div class="canvas-wrap" style="height:360px"><canvas id="skill-seniority-chart"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="chart-card reveal">
+          <div class="chart-head"><span class="chart-title">◈ Top 12 Job Titles</span></div>
+          <div class="chart-body">
+            <div class="canvas-wrap" style="height:340px"><canvas id="jobtitle-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-card reveal">
+          <div class="chart-head"><span class="chart-title">◈ Skill Category Breakdown</span></div>
+          <div class="chart-body">
+            <div class="canvas-wrap" style="height:340px"><canvas id="skillcat-chart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         TAB: ML INSIGHTS
+    ══════════════════════════════════ -->
+    <div id="tab-ml" class="tab-panel">
+
+      <!-- Toolbar: Refresh button + live status + auto-refresh note -->
+      <div class="ml-toolbar">
+        <button id="ml-refresh-btn" onclick="refreshMLData()">⟳ Refresh ML Data</button>
+        <span id="ml-status-badge">◌ Loading…</span>
+        <span class="ml-auto-note">Auto-refreshes every 5 min when Flask API is running</span>
+      </div>
+
+      <!-- Loading indicator -->
+      <div id="ml-loading">⟳ Fetching ML data…</div>
+      <div id="ml-error"></div>
+
+      <!-- Section 1: Classification -->
+      <div class="section-title">Hot-Skill Classification Models</div>
+      <div class="ml-cards-wrap" id="ml-classification-cards"></div>
+
+      <div class="chart-card reveal" style="margin-bottom:24px">
+        <div class="chart-head">
+          <span class="chart-title">◈ ROC Curves — Hot-Skill Classification</span>
+          <span class="chart-sub">LR AUC=0.990 · RF AUC=0.994 · GB AUC=0.996</span>
+        </div>
+        <div class="chart-body">
+          <table style="width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:.72rem">
+            <thead>
+              <tr>
+                <th style="text-align:left;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border)">Model</th>
+                <th style="color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border)">Accuracy</th>
+                <th style="color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border)">F1</th>
+                <th style="color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border)">AUC-ROC</th>
+                <th style="color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border)">TP / FN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="color:var(--cyan);padding:8px 12px">Logistic Regression</td>
+                <td style="text-align:center;padding:8px 12px">98.27%</td>
+                <td style="text-align:center;padding:8px 12px">0.990</td>
+                <td style="text-align:center;padding:8px 12px">0.990</td>
+                <td style="text-align:center;color:var(--green);padding:8px 12px">1676 / 34</td>
+              </tr>
+              <tr style="background:var(--surface2)">
+                <td style="color:var(--green);padding:8px 12px">Random Forest</td>
+                <td style="text-align:center;padding:8px 12px">98.37%</td>
+                <td style="text-align:center;padding:8px 12px">0.991</td>
+                <td style="text-align:center;padding:8px 12px">0.994</td>
+                <td style="text-align:center;color:var(--green);padding:8px 12px">1678 / 32</td>
+              </tr>
+              <tr>
+                <td style="color:var(--amber);padding:8px 12px">Gradient Boosting ★</td>
+                <td style="text-align:center;color:var(--amber);padding:8px 12px">98.62%</td>
+                <td style="text-align:center;color:var(--amber);padding:8px 12px">0.992</td>
+                <td style="text-align:center;color:var(--amber);padding:8px 12px">0.996</td>
+                <td style="text-align:center;color:var(--green);padding:8px 12px">1684 / 26</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 2: Forecasting -->
+      <div class="section-title">Time-Series Forecasting — ARIMA vs Prophet</div>
+      <div class="ml-cards-wrap" id="ml-forecasting-cards"></div>
+
+      <!-- Section 3: Forecast chart -->
+      <div class="chart-card reveal" style="margin-bottom:24px">
+        <div class="chart-head">
+          <span class="chart-title">◈ Skill Demand Forecast — Historical + 3-Month ARIMA Projection</span>
+          <span class="chart-sub">
+            Solid = Oct '25–Apr '26 (actual) &nbsp;·&nbsp;
+            Dashed = May–Jul '26 (ARIMA forecast)
+          </span>
+        </div>
+        <div class="chart-body">
+          <div class="canvas-wrap" style="height:380px"><canvas id="ml-forecast-chart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Section 4: MAPE chart -->
+      <div class="chart-card reveal">
+        <div class="chart-head">
+          <span class="chart-title">◈ Forecasting Error (MAPE %) — ARIMA vs Prophet by Skill</span>
+          <span class="chart-sub">Lower is better · ARIMA consistently outperforms Prophet on this dataset</span>
+        </div>
+        <div class="chart-body">
+          <div class="canvas-wrap" style="height:240px"><canvas id="ml-mape-chart"></canvas></div>
+        </div>
+      </div>
+
+    </div><!-- /tab-ml -->
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div id="chart-tooltip" class="chart-tooltip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script src="dashboard.js"></script>
+<script src="ml_integration.js"></script>
+
+</body>
+</html>

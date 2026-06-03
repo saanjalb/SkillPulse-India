@@ -1,0 +1,150 @@
+{
+  "forecasting": {
+    "Python": {
+      "ARIMA": {
+        "RMSE": 418.05,
+        "MAE": 409.64,
+        "MAPE": 45.9,
+        "predictions": [
+          1319.7815746168878,
+          1178.0673498888193
+        ]
+      },
+      "Prophet": {
+        "RMSE": 1062.31,
+        "MAE": 768.73,
+        "MAPE": 110.71,
+        "predictions": [
+          1610.458647796505,
+          2186.913343184772
+        ]
+      },
+      "actual_test": [
+        1646.0,
+        685.0
+      ]
+    },
+    "Sql": {
+      "ARIMA": {
+        "RMSE": 257.47,
+        "MAE": 257.36,
+        "MAPE": 38.9,
+        "predictions": [
+          836.2096774193548,
+          714.9317551161982
+        ]
+      },
+      "Prophet": {
+        "RMSE": 495.08,
+        "MAE": 414.01,
+        "MAPE": 80.18,
+        "predictions": [
+          958.469728086036,
+          1150.481987612457
+        ]
+      },
+      "actual_test": [
+        1101.0,
+        465.0
+      ]
+    },
+    "Aws": {
+      "ARIMA": {
+        "RMSE": 117.32,
+        "MAE": 117.15,
+        "MAPE": 52.31,
+        "predictions": [
+          299.5850777429812,
+          257.88978968501897
+        ]
+      },
+      "Prophet": {
+        "RMSE": 225.85,
+        "MAE": 190.29,
+        "MAPE": 114.21,
+        "predictions": [
+          354.33974596215563,
+          458.92820323027587
+        ]
+      },
+      "actual_test": [
+        423.0,
+        147.0
+      ]
+    },
+    "Kubernetes": {
+      "ARIMA": {
+        "RMSE": 279.38,
+        "MAE": 263.11,
+        "MAPE": 46.62,
+        "predictions": [
+          901.8550359376459,
+          818.0738124979366
+        ]
+      },
+      "Prophet": {
+        "RMSE": 701.22,
+        "MAE": 502.37,
+        "MAPE": 108.16,
+        "predictions": [
+          1084.157849302037,
+          1452.5914832199317
+        ]
+      },
+      "actual_test": [
+        1071.0,
+        461.0
+      ]
+    },
+    "Docker": {
+      "ARIMA": {
+        "RMSE": 418.05,
+        "MAE": 409.64,
+        "MAPE": 45.9,
+        "predictions": [
+          1319.7815746168878,
+          1178.0673498888193
+        ]
+      },
+      "Prophet": {
+        "RMSE": 1062.31,
+        "MAE": 768.73,
+        "MAPE": 110.71,
+        "predictions": [
+          1610.458647796505,
+          2186.913343184772
+        ]
+      },
+      "actual_test": [
+        1646.0,
+        685.0
+      ]
+    }
+  },
+  "classification": {
+    "Logistic Regression": {
+      "CV Accuracy": 98.27,
+      "Accuracy": 98.27,
+      "Precision": 1.0,
+      "Recall": 0.9801,
+      "F1": 0.99,
+      "AUC-ROC": 0.9903
+    },
+    "Random Forest": {
+      "CV Accuracy": 98.33,
+      "Accuracy": 98.37,
+      "Precision": 1.0,
+      "Recall": 0.9813,
+      "F1": 0.9906,
+      "AUC-ROC": 0.9943
+    },
+    "Gradient Boosting": {
+      "CV Accuracy": 98.62,
+      "Accuracy": 98.62,
+      "Precision": 0.9994,
+      "Recall": 0.9848,
+      "F1": 0.992,
+      "AUC-ROC": 0.9955
+    }
+  }
+}

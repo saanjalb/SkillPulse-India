@@ -1,0 +1,41 @@
+[
+  {
+    "month": "2026-05",
+    "Python_ARIMA": 580,
+    "Python_Prophet": 287,
+    "Sql_ARIMA": 527,
+    "Sql_Prophet": 190,
+    "Aws_ARIMA": 315,
+    "Aws_Prophet": 28,
+    "Kubernetes_ARIMA": 244,
+    "Kubernetes_Prophet": 184,
+    "Docker_ARIMA": 580,
+    "Docker_Prophet": 287
+  },
+  {
+    "month": "2026-06",
+    "Python_ARIMA": 427,
+    "Python_Prophet": 0,
+    "Sql_ARIMA": 428,
+    "Sql_Prophet": 0,
+    "Aws_ARIMA": 197,
+    "Aws_Prophet": 0,
+    "Kubernetes_ARIMA": 89,
+    "Kubernetes_Prophet": 0,
+    "Docker_ARIMA": 427,
+    "Docker_Prophet": 0
+  },
+  {
+    "month": "2026-07",
+    "Python_ARIMA": 277,
+    "Python_Prophet": 0,
+    "Sql_ARIMA": 366,
+    "Sql_Prophet": 0,
+    "Aws_ARIMA": 264,
+    "Aws_Prophet": 0,
+    "Kubernetes_ARIMA": -56,
+    "Kubernetes_Prophet": 0,
+    "Docker_ARIMA": 277,
+    "Docker_Prophet": 0
+  }
+]
